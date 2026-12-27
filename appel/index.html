@@ -178,7 +178,7 @@ footer a:hover{color:var(--paper)}
           <h2 class="bk-h" id="bkHello">C'est réservé !</h2>
           <p class="when" id="bkWhen"></p>
           <p id="bkCall"></p>
-          <p>Vous recevez un e-mail de confirmation, puis un rappel la veille et une heure avant.</p>
+          <p>Vous recevez un e-mail de confirmation, puis un rappel la veille au soir et le matin même.</p>
         </div>
       </div>
     </div>
@@ -195,10 +195,9 @@ footer a:hover{color:var(--paper)}
 </div></footer>
 <script>
 (function(){
-var HOOK='https://hook.eu1.make.com/i8hszswfw1t2fu8mj3imarcw2wl39q1j';
+var HOOK='https://hook.eu1.make.com/61mkri7twyp8llhypjqiuznqrvmspxso';
 var API='https://drivstudio-fr.systeme.io/api/booking-calendar/open/global/event/time-slots';
-var ENT='65f91528-36bd-46fc-bebd-4e8ec7d48935';
-var FALLBACK='https://drivstudio-fr.systeme.io/appel';
+var WA='https://wa.me/33652706961?text='+encodeURIComponent("Bonjour Imed, je gère une auto-école et j'aimerais réserver un appel.");
 var JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],JOURSL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 var QS=[{k:'Formation à remplir',q:'Quelle formation voulez-vous remplir en priorité ?',o:['Permis B','Conduite accompagnée','Boîte automatique','Moto','Autre']},
@@ -209,7 +208,7 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 function pad(n){return (n<10?'0':'')+n}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function hm(sec){return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))}
-function hFr(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h+' h'+(m?' '+pad(m):'')}
+function hFr(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h+'\u00a0h'+(m?'\u00a0'+pad(m):'')}
 function dParts(s){var p=s.slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function longDate(s){var d=dParts(s);return JOURSL[d.getDay()]+' '+d.getDate()+' '+MOISL[d.getMonth()]}
 function go(n){$$('.bk-step').forEach(function(e){e.classList.toggle('on',+e.dataset.s===n)});
@@ -217,7 +216,7 @@ function go(n){$$('.bk-step').forEach(function(e){e.classList.toggle('on',+e.dat
  if(n===4)$('.bk-prog').style.display='none';
  var c=$('#bk');if(c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth',block:'start'})}
 $$('[data-back]').forEach(function(b){b.onclick=function(){go(+b.dataset.back)}});
-function fail(){ $('#bkSlots').innerHTML='<p class="bk-load">Le calendrier ne répond pas pour le moment. <a href="'+FALLBACK+'">Réserver sur la page de secours</a> ou écrivez-moi sur WhatsApp.</p>' }
+function fail(){ $('#bkSlots').innerHTML='<p class="bk-load">Le calendrier ne répond pas pour le moment. <a href="'+WA+'">Écrivez-moi sur WhatsApp</a>, on trouve un créneau ensemble.</p>' }
 function load(){
  var a=new Date(),b=new Date();b.setDate(b.getDate()+21);
  fetch(API+'?eventId=53656&startDate='+iso(a)+'&endDate='+iso(b)+'&timezone=Europe%2FParis&ownerId=20131589').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
@@ -254,12 +253,11 @@ $('#bkSend').onclick=function(){
  if(bad){$('#bkErr').textContent=bad.name==='phone'?'Vérifiez votre numéro de téléphone.':bad.name==='email'?'Vérifiez votre adresse e-mail.':'Merci de remplir tous les champs.';bad.focus();return}
  $('#bkErr').textContent='';var btn=this;btn.disabled=true;btn.firstChild.textContent='Réservation en cours… ';
  var tel=phone(v.phone),slot=st.days[st.day].date.slice(0,10)+'T'+hm(st.time)+':00';
- var rep=QS.map(function(q,i){return q.k+' : '+st.ans[i]}).join('\n')+'\nVenu par : site drivstudio.fr';
- var surv={};surv[ENT]={surveyEntityId:ENT,questions:[]};
- var body={optin:{fields:{email:v.email,first_name:v.first_name,phone_number:tel,company_name:v.company},timeZone:'Europe/Paris',popupId:null,isDesktop:matchMedia('(min-width:900px)').matches,surveysResults:surv,entityId:ENT,checkBoxIds:[],booking:{eventId:53656,ownerId:20131589,eventLocationId:317375,timeSlot:slot,timeFormat:'24h'},bookingCalendarEntityId:ENT}};
- var p=new URLSearchParams({email:v.email,first_name:v.first_name,surname:v.surname,phone:tel,company:v.company,city:v.city,reponses:rep,slot:slot,booking_json:JSON.stringify(body)});
+ var label=longDate(slot)+' à '+hFr(st.time);
+ var rep='Créneau : '+label+'\n'+QS.map(function(q,i){return q.k+' : '+st.ans[i]}).join('\n')+'\nVenu par : site drivstudio.fr';
+ var p=new URLSearchParams({email:v.email,first_name:v.first_name,surname:v.surname,phone:tel,phone_display:prettyPhone(tel),company:v.company,city:v.city,reponses:rep,slot:slot,slot_label:label,slot_time:hFr(st.time)});
  fetch(HOOK,{method:'POST',body:p}).then(function(r){return r.text()}).then(function(t){var s=0;try{s=JSON.parse(t).status}catch(e){}
-  if(s>=200&&s<300){$('#bkHello').textContent="C'est réservé, "+v.first_name+' !';$('#bkWhen').textContent=longDate(slot)+' à '+hFr(st.time);
+  if(s>=200&&s<300){$('#bkHello').textContent="C'est réservé, "+v.first_name+' !';$('#bkWhen').textContent=label;
    $('#bkCall').textContent='Je vous appelle au '+prettyPhone(tel)+'. Un empêchement ? Écrivez-moi sur WhatsApp au 06 52 70 69 61.';go(4)}
   else{throw s}}).catch(function(){btn.disabled=false;btn.firstChild.textContent='Réserver mon appel ';
   $('#bkErr').textContent="Ce créneau n'a pas pu être réservé (il vient peut-être d'être pris). Choisissez-en un autre, ou écrivez-moi sur WhatsApp.";load();setTimeout(function(){go(1)},2500)})};
