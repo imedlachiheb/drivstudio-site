@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>relay</title>
+<script>
+(async()=>{const f=new URLSearchParams(location.search).get('f')||'';
+if(!/^\d{4}-\d{2}-\d{2}\/[a-z0-9._-]+$/i.test(f))return;
+try{const b=await fetch('/p/'+f,{cache:'no-store'}).then(r=>r.blob());
+parent.postMessage({relay:f,blob:b},'https://www.tiktok.com');}catch(e){parent.postMessage({relay:f,error:String(e)},'https://www.tiktok.com');}})();
+</script>
