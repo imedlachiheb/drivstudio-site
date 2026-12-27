@@ -197,6 +197,7 @@ footer a:hover{color:var(--paper)}
 (function(){
 var HOOK='https://hook.eu1.make.com/61mkri7twyp8llhypjqiuznqrvmspxso';
 var API='https://drivstudio-fr.systeme.io/api/booking-calendar/open/global/event/time-slots';
+var BUSY='https://hook.eu1.make.com/cyf555066sb7w1cokfqy0g3h3lw2aj8u',DUR=20*60000;
 var WA='https://wa.me/33652706961?text='+encodeURIComponent("Bonjour Imed, je gère une auto-école et j'aimerais réserver un appel.");
 var JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],JOURSL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -209,6 +210,9 @@ function pad(n){return (n<10?'0':'')+n}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function hm(sec){return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))}
 function hFr(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h+'\u00a0h'+(m?'\u00a0'+pad(m):'')}
+function paris(ds,sec){var p=ds.slice(0,10).split('-'),g=Date.UTC(+p[0],+p[1]-1,+p[2],Math.floor(sec/3600),Math.floor(sec%3600/60));
+ var q={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(g)).forEach(function(x){q[x.type]=x.value});
+ var w=Date.UTC(+q.year,+q.month-1,+q.day,+q.hour,+q.minute);return g-(w-g)}
 function dParts(s){var p=s.slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function longDate(s){var d=dParts(s);return JOURSL[d.getDay()]+' '+d.getDate()+' '+MOISL[d.getMonth()]}
 function go(n){$$('.bk-step').forEach(function(e){e.classList.toggle('on',+e.dataset.s===n)});
@@ -219,7 +223,10 @@ $$('[data-back]').forEach(function(b){b.onclick=function(){go(+b.dataset.back)}}
 function fail(){ $('#bkSlots').innerHTML='<p class="bk-load">Le calendrier ne répond pas pour le moment. <a href="'+WA+'">Écrivez-moi sur WhatsApp</a>, on trouve un créneau ensemble.</p>' }
 function load(){
  var a=new Date(),b=new Date();b.setDate(b.getDate()+21);
- fetch(API+'?eventId=53656&startDate='+iso(a)+'&endDate='+iso(b)+'&timezone=Europe%2FParis&ownerId=20131589').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+ var busy=fetch(BUSY,{method:'POST'}).then(function(r){return r.json()}).then(function(j){var l=[];(j.s||[]).forEach(function(s,i){if(s&&j.e[i])l.push([Date.parse(s),Date.parse(j.e[i])])});return l}).catch(function(){return []});
+ var slots=fetch(API+'?eventId=53656&startDate='+iso(a)+'&endDate='+iso(b)+'&timezone=Europe%2FParis&ownerId=20131589').then(function(r){if(!r.ok)throw 0;return r.json()});
+ Promise.all([slots,busy]).then(function(res){var d=res[0],bz=res[1];
+  (d||[]).forEach(function(x){if(!x.spots)return;x.spots=x.spots.filter(function(s){var t0=paris(x.date,s.startTime),t1=t0+DUR;return !bz.some(function(z){return t0<z[1]&&t1>z[0]})})});
   st.days=(d||[]).filter(function(x){return x.spots&&x.spots.some(function(s){return s.remainingSlots>0})});
   st.day=null;st.time=null;$('#bkNext1').disabled=true;
   if(!st.days.length){$('#bkSlots').innerHTML='<p class="bk-load">Aucun créneau libre dans les 3 prochaines semaines. Écrivez-moi sur WhatsApp, on trouve un moment.</p>';return}
