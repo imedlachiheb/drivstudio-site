@@ -20,9 +20,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Jost:wght@800&display=swap">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--ink:#16181d;--paper:#f4f2ec;--y:#ffc400;--mute:#5b5f68;--line:#d8d4c8;--dline:#2f333b;--dmute:#a9adb5}
 *{box-sizing:border-box;min-width:0}
@@ -310,6 +309,7 @@ header .btn{min-height:44px;padding:8px 20px;font-size:15px}
 footer{padding:clamp(48px,6vw,80px) 0 28px;overflow:hidden}
 footer .wm{font:800 clamp(64px,15.5vw,250px)/.8 Jost,sans-serif;letter-spacing:-.04em;white-space:nowrap;color:var(--paper)}
 footer .wm i{font-style:normal;color:var(--y)}
+footer .legal{display:flex;gap:18px}footer .legal a{text-decoration:underline;text-underline-offset:3px}footer .legal a:hover{color:var(--paper)}
 footer .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;margin-top:30px;font-size:14px;color:var(--dmute);border-top:1px solid var(--dline);padding-top:20px}
 @media(max-width:860px){.cta .row{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -327,7 +327,7 @@ footer .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 
 </div></section>
 <footer><div class="wrap">
   <p class="wm" aria-hidden="true">Driv<i>'</i>Studio</p>
-  <div class="meta"><span>Driv'Studio · La pub des auto-écoles · Partout en France</span><span>Entrepreneur individuel, Le Bourget (93)</span></div>
+  <div class="meta"><span>Driv'Studio · La pub des auto-écoles · Partout en France</span><span class="legal"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></span><span>Imed LACHIHEB, entrepreneur individuel · Le Bourget (93)</span></div>
 </div></footer>
 </div>
 
